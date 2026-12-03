@@ -5,6 +5,9 @@ import * as path from 'path';
 
 const SNAPSHOT_FOLDER_NAME = 'snapshot';
 
+// Keep saved documents open after saving.
+const CLOSE_FILES_AFTER_SAVE = false;
+
 // Language ID -> file extension
 const LANGUAGE_EXTENSIONS: Record<string, string> = {
   plaintext: 'txt',
@@ -154,34 +157,35 @@ async function saveAllUntitledFiles(): Promise<void> {
         // 2. Verify that the file exists.
         await fs.stat(destination);
 
-        // 3. Close the original untitled editor without saving it
-        //    to another location.
+        // 3. Close the original untitled editor.
         await vscode.commands.executeCommand(
           'workbench.action.revertAndCloseActiveEditor'
         );
 
-        // 4. Open the newly created file in the same editor group.
-        const savedDocument = await vscode.workspace.openTextDocument(
-          destinationUri
-        );
-
-        await vscode.window.showTextDocument(
-          savedDocument,
-          {
-            viewColumn,
-            preview: false
-          }
-        );
-
-        // 5. Verify the resulting editor.
-        if (
-          savedDocument.uri.scheme !== 'file' ||
-          savedDocument.isDirty ||
-          savedDocument.uri.fsPath !== destination
-        ) {
-          throw new Error(
-            `Saved editor verification failed: ${filename}`
+        // 4. Reopen the saved file only when configured to keep tabs open.
+        if (!CLOSE_FILES_AFTER_SAVE) {
+          const savedDocument = await vscode.workspace.openTextDocument(
+            destinationUri
           );
+
+          await vscode.window.showTextDocument(
+            savedDocument,
+            {
+              viewColumn,
+              preview: false
+            }
+          );
+
+          // 5. Verify the resulting editor.
+          if (
+            savedDocument.uri.scheme !== 'file' ||
+            savedDocument.isDirty ||
+            savedDocument.uri.fsPath !== destination
+          ) {
+            throw new Error(
+              `Saved editor verification failed: ${filename}`
+            );
+          }
         }
 
         savedCount++;
