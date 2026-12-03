@@ -1,0 +1,28 @@
+{
+  "name": "untitled-onetab",
+  "displayName": "Untitled OneTab",
+  "description": "Save all untitled VS Code documents into timestamped workspace directory under '.snapshot/'.",
+  "version": "0.0.1",
+  "publisher": "cematgames",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cematgames/vscode-untitled-onetab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cematgames/vscode-untitled-onetab/issues"
+  },
+  "homepage": "https://github.com/cematgames/vscode-untitled-onetab#readme",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc --watch -p ./",
+    "package": "npm run compile && vsce package",
+    "vscode:prepublish": "npm run compile",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.146.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}
