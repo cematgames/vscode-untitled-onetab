@@ -4,6 +4,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 
 const SNAPSHOT_FOLDER_NAME = 'snapshot';
+
 // Language ID -> file extension
 const LANGUAGE_EXTENSIONS: Record<string, string> = {
   plaintext: 'txt',
@@ -72,8 +73,18 @@ function getTimestamp(): string {
 }
 
 async function saveAllUntitledFiles(): Promise<void> {
+  console.log(
+    '[Untitled OneTab] Open documents:',
+    vscode.workspace.textDocuments.map(document => ({
+      uri: document.uri.toString(),
+      scheme: document.uri.scheme,
+      languageId: document.languageId,
+      isUntitled: document.isUntitled
+    }))
+  );
+
   const documents = vscode.workspace.textDocuments.filter(
-    document => document.isUntitled
+    document => document.uri.scheme === 'untitled'
   );
 
   if (documents.length === 0) {
@@ -104,39 +115,107 @@ async function saveAllUntitledFiles(): Promise<void> {
     await fs.mkdir(snapshotDir, { recursive: true });
 
     let savedCount = 0;
+    const errors: string[] = [];
 
+    // Process documents sequentially.
     for (const document of documents) {
-      // Extract Untitled-x from the untitled document URI
-      const originalName = path.basename(
-        document.uri.path
-      ) || 'Untitled';
+      try {
+        // Preserve the original content before closing the editor.
+        const content = document.getText();
 
-      const extension = getFileExtension(
-        document.languageId
-      );
+        const originalName = path.basename(
+          document.uri.path
+        ) || 'Untitled';
 
-      const filename = `${originalName}.${extension}`;
+        const extension = getFileExtension(
+          document.languageId
+        );
 
-      const destination = path.join(
-        snapshotDir,
-        filename
-      );
+        const filename = `${originalName}.${extension}`;
 
-      await fs.writeFile(
-        destination,
-        document.getText(),
-        'utf8'
-      );
+        const destination = path.join(
+          snapshotDir,
+          filename
+        );
 
-      savedCount++;
+        const destinationUri = vscode.Uri.file(destination);
+
+        // Remember the original editor group.
+        const editor = await vscode.window.showTextDocument(
+          document,
+          { preview: false }
+        );
+
+        const viewColumn = editor.viewColumn;
+
+        // 1. Write the actual file to the predetermined path.
+        await fs.writeFile(destination, content, 'utf8');
+
+        // 2. Verify that the file exists.
+        await fs.stat(destination);
+
+        // 3. Close the original untitled editor without saving it
+        //    to another location.
+        await vscode.commands.executeCommand(
+          'workbench.action.revertAndCloseActiveEditor'
+        );
+
+        // 4. Open the newly created file in the same editor group.
+        const savedDocument = await vscode.workspace.openTextDocument(
+          destinationUri
+        );
+
+        await vscode.window.showTextDocument(
+          savedDocument,
+          {
+            viewColumn,
+            preview: false
+          }
+        );
+
+        // 5. Verify the resulting editor.
+        if (
+          savedDocument.uri.scheme !== 'file' ||
+          savedDocument.isDirty ||
+          savedDocument.uri.fsPath !== destination
+        ) {
+          throw new Error(
+            `Saved editor verification failed: ${filename}`
+          );
+        }
+
+        savedCount++;
+
+      } catch (error) {
+        const message = error instanceof Error
+          ? error.message
+          : String(error);
+
+        errors.push(message);
+      }
     }
 
-    vscode.window.showInformationMessage(
-      `Snapshot created: ${savedCount} file(s) saved to ${path.relative(
-        workspaceFolder.uri.fsPath,
-        snapshotDir
-      )}`
+    const relativePath = path.relative(
+      workspaceFolder.uri.fsPath,
+      snapshotDir
     );
+
+    if (errors.length > 0) {
+      vscode.window.showWarningMessage(
+        `Saved ${savedCount}/${documents.length} files. ` +
+        `${errors.length} failed. Snapshot: ${relativePath}`
+      );
+
+      console.error(
+        '[Untitled OneTab] Save errors:',
+        errors
+      );
+    } else {
+      vscode.window.showInformationMessage(
+        `Successfully saved ${savedCount} file(s). ` +
+        `Snapshot: ${relativePath}`
+      );
+    }
 
   } catch (error) {
     const message = error instanceof Error
