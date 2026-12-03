@@ -1,7 +1,7 @@
 {
   "name": "untitled-onetab",
   "displayName": "Untitled OneTab",
-  "description": "Save all untitled VS Code documents into timestamped workspace directory under '.snapshot/'.",
+  "description": "Save all untitled VS Code documents into timestamped workspace directory.",
   "version": "0.0.1",
   "publisher": "cematgames",
   "repository": {
@@ -12,6 +12,18 @@
     "url": "https://github.com/cematgames/vscode-untitled-onetab/issues"
   },
   "homepage": "https://github.com/cematgames/vscode-untitled-onetab#readme",
+  "main": "./out/extension.js",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "untitledOneTab.saveAll",
+        "title": "UntitledTab: Save All Untitled Files"
+      }
+    ]
+  },
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc --watch -p ./",

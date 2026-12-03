@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
+const SNAPSHOT_FOLDER_NAME = 'snapshot';
 // Language ID -> file extension
 const LANGUAGE_EXTENSIONS: Record<string, string> = {
   plaintext: 'txt',
@@ -95,7 +96,7 @@ async function saveAllUntitledFiles(): Promise<void> {
 
   const snapshotDir = path.join(
     workspaceFolder.uri.fsPath,
-    'snapshot',
+    SNAPSHOT_FOLDER_NAME,
     timestamp
   );
 
@@ -150,7 +151,7 @@ async function saveAllUntitledFiles(): Promise<void> {
 
 export function activate(context: vscode.ExtensionContext) {
   const command = vscode.commands.registerCommand(
-    'untitledSnapshot.saveAll',
+    'untitledOneTab.saveAll',
     saveAllUntitledFiles
   );
 
