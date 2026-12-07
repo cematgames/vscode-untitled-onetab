@@ -1,9 +1,27 @@
 {
   "name": "untitled-onetab",
   "displayName": "Untitled OneTab",
-  "description": "Save all untitled VS Code documents into timestamped workspace directory.",
+  "description": "OneTab for VS Code. Save all open untitled editors into a session, clear your workspace.",
   "version": "0.0.1",
   "publisher": "cematgames",
+  "license": "MIT",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "untitled",
+    "snapshot",
+    "unsaved",
+    "scratch",
+    "tabs",
+    "close",
+    "idle",
+    "files",
+    "temporary",
+    "cleanup",
+    "save all",
+    "close all"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/cematgames/vscode-untitled-onetab.git"
@@ -12,6 +30,7 @@
     "url": "https://github.com/cematgames/vscode-untitled-onetab/issues"
   },
   "homepage": "https://github.com/cematgames/vscode-untitled-onetab#readme",
+  "icon": "images/icon.png",
   "main": "./out/extension.js",
   "engines": {
     "vscode": "^1.85.0"
@@ -22,7 +41,24 @@
         "command": "untitledOneTab.saveAll",
         "title": "UntitledTab: Save All Untitled Files"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Untitled OneTab",
+      "properties": {
+        "untitledOneTab.snapshotFolderName": {
+          "type": "string",
+          "default": "snapshot",
+          "scope": "resource",
+          "markdownDescription": "Folder, relative to the first workspace folder, where snapshot directories are created. Must stay inside the workspace folder."
+        },
+        "untitledOneTab.closeFilesAfterSave": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "Close the saved files after a snapshot. When off, each saved file is reopened in place of its untitled tab."
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "tsc -p ./",
@@ -33,7 +69,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "@types/vscode": "^1.146.0",
+    "@types/vscode": "~1.85.0",
     "@vscode/vsce": "^4.1.1",
     "typescript": "^7.0.2"
   }

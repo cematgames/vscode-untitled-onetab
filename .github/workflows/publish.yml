@@ -1,0 +1,42 @@
+name: Publish to VS Code Marketplace
+
+# Runs when a GitHub Release is published.
+# The release tag must match package.json, e.g. v0.0.1 for version 0.0.1.
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # Required for Marketplace Trusted Publishing (OIDC).
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22   # vsce 4 requires Node 22 or later.
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check release tag matches package.json version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      - name: Package
+        run: npx vsce package --out extension.vsix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: extension.vsix
+
+      - name: Publish (Trusted Publishing, no PAT)
+        run: npx vsce publish --oidc --packagePath extension.vsix
