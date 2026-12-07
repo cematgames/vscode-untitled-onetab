@@ -12,7 +12,6 @@ import { closeUntitledTabs } from './editorTabs';
 import { getSettings, resolveSnapshotRoot } from './config';
 
 export async function saveAllUntitledFiles(): Promise<void> {
-
   const documents = vscode.workspace.textDocuments.filter(
     document => document.uri.scheme === 'untitled'
   );
@@ -24,7 +23,6 @@ export async function saveAllUntitledFiles(): Promise<void> {
     return;
   }
 
-  // Use the first workspace folder.
   const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
 
   if (!workspaceFolder) {
@@ -66,7 +64,7 @@ export async function saveAllUntitledFiles(): Promise<void> {
   let savedCount = 0;
   const usedNames = new Set<string>();
 
-  // Process documents sequentially. Stop at the first failure.
+  // Sequential on purpose: stop at the first failure.
   for (const document of documents) {
     // Capture the content before anything is closed.
     const content = document.getText();
@@ -96,7 +94,7 @@ export async function saveAllUntitledFiles(): Promise<void> {
 
       const destinationUri = vscode.Uri.file(destination);
 
-      // Remember the editor group the document is shown in.
+      // Reopen the saved file later in the same editor group.
       const editor = await vscode.window.showTextDocument(
         document,
         { preview: false }
@@ -104,14 +102,13 @@ export async function saveAllUntitledFiles(): Promise<void> {
 
       const viewColumn = editor.viewColumn;
 
-      // 1. Write the file. 'wx' fails instead of overwriting.
+      // 'wx' fails instead of overwriting an existing file.
       await fs.writeFile(destination, content, {
         encoding: 'utf8',
         flag: 'wx'
       });
 
-      // 2. Verify the file exists and its content matches.
-      //    The untitled tab is only closed after this passes.
+      // The untitled tab is only closed after this passes.
       await verifyWrittenFile(destination, content);
 
       // Make sure the editor was not changed since the content
@@ -122,10 +119,8 @@ export async function saveAllUntitledFiles(): Promise<void> {
         );
       }
 
-      // 3. Close the original untitled tab(s).
       await closeUntitledTabs(document);
 
-      // 4. Reopen the saved file only when configured to keep tabs open.
       if (!settings.closeFilesAfterSave) {
         const savedDocument = await vscode.workspace.openTextDocument(
           destinationUri
@@ -139,7 +134,6 @@ export async function saveAllUntitledFiles(): Promise<void> {
           }
         );
 
-        // 5. Verify the resulting editor.
         if (
           savedDocument.uri.scheme !== 'file' ||
           savedDocument.isDirty ||
@@ -182,7 +176,6 @@ export async function saveAllUntitledFiles(): Promise<void> {
         }
       });
 
-      // Stop immediately after the first failure.
       return;
     }
   }

@@ -8,7 +8,6 @@ export interface Settings {
   closeFilesAfterSave: boolean;
 }
 
-// Read the settings for the given workspace folder.
 export function getSettings(scope: vscode.Uri): Settings {
   const config = vscode.workspace.getConfiguration(CONFIG_SECTION, scope);
 
@@ -18,7 +17,6 @@ export function getSettings(scope: vscode.Uri): Settings {
   };
 }
 
-// Resolve the snapshot folder inside the workspace folder.
 // Throws when the setting is empty, absolute, or points
 // outside the workspace folder.
 export function resolveSnapshotRoot(

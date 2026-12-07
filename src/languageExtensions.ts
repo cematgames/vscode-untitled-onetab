@@ -1,4 +1,3 @@
-// Language ID -> file extension
 const LANGUAGE_EXTENSIONS: Record<string, string> = {
   plaintext: 'txt',
   javascript: 'js',
