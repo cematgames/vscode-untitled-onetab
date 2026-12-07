@@ -8,17 +8,23 @@ import {
   getUniqueFilename,
   verifyWrittenFile
 } from './snapshotFiles';
-import { closeUntitledTabs } from './editorTabs';
+import {
+  closeUntitledTabs,
+  findViewColumns,
+  openNextToUntitledTabs
+} from './editorTabs';
 import { getSettings, resolveSnapshotRoot } from './config';
 
 export async function saveAllUntitledFiles(): Promise<void> {
   const documents = vscode.workspace.textDocuments.filter(
-    document => document.uri.scheme === 'untitled'
+    document =>
+      document.uri.scheme === 'untitled' &&
+      document.getText() !== ''
   );
 
   if (documents.length === 0) {
     vscode.window.showInformationMessage(
-      'No untitled documents to snapshot.'
+      'No untitled documents with content to snapshot.'
     );
     return;
   }
@@ -94,13 +100,8 @@ export async function saveAllUntitledFiles(): Promise<void> {
 
       const destinationUri = vscode.Uri.file(destination);
 
-      // Reopen the saved file later in the same editor group.
-      const editor = await vscode.window.showTextDocument(
-        document,
-        { preview: false }
-      );
-
-      const viewColumn = editor.viewColumn;
+      // Read before the untitled tabs are closed.
+      const viewColumns = findViewColumns(document.uri);
 
       // 'wx' fails instead of overwriting an existing file.
       await fs.writeFile(destination, content, {
@@ -111,27 +112,11 @@ export async function saveAllUntitledFiles(): Promise<void> {
       // The untitled tab is only closed after this passes.
       await verifyWrittenFile(destination, content);
 
-      // Make sure the editor was not changed since the content
-      // was captured, so closing it cannot lose any edits.
-      if (document.getText() !== content) {
-        throw new Error(
-          'Document changed during snapshot. The untitled tab was left open.'
-        );
-      }
-
-      await closeUntitledTabs(document);
-
-      if (!settings.closeFilesAfterSave) {
+      if (!settings.reopenFileAfterSnapshot) {
+        await closeUntitledTabs(document, content);
+      } else {
         const savedDocument = await vscode.workspace.openTextDocument(
           destinationUri
-        );
-
-        await vscode.window.showTextDocument(
-          savedDocument,
-          {
-            viewColumn,
-            preview: false
-          }
         );
 
         if (
@@ -142,6 +127,21 @@ export async function saveAllUntitledFiles(): Promise<void> {
           throw new Error(
             `Saved editor verification failed: ${filename}`
           );
+        }
+
+        if (settings.reopenFileInPlace) {
+          await openNextToUntitledTabs(document, savedDocument);
+          await closeUntitledTabs(document, content);
+        } else {
+          await closeUntitledTabs(document, content);
+
+          for (const viewColumn of viewColumns) {
+            await vscode.window.showTextDocument(savedDocument, {
+              viewColumn,
+              preview: false,
+              preserveFocus: true
+            });
+          }
         }
       }
 

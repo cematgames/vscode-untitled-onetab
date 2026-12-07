@@ -5,15 +5,17 @@ const CONFIG_SECTION = 'untitledOneTab';
 
 export interface Settings {
   snapshotFolderName: string;
-  closeFilesAfterSave: boolean;
+  reopenFileAfterSnapshot: boolean;
+  reopenFileInPlace: boolean;
 }
 
 export function getSettings(scope: vscode.Uri): Settings {
   const config = vscode.workspace.getConfiguration(CONFIG_SECTION, scope);
 
   return {
-    snapshotFolderName: config.get<string>('snapshotFolderName', 'snapshot'),
-    closeFilesAfterSave: config.get<boolean>('closeFilesAfterSave', false)
+    snapshotFolderName: config.get<string>('snapshotFolderName', '.snapshot/onetab'),
+    reopenFileAfterSnapshot: config.get<boolean>('reopenFileAfterSnapshot', false),
+    reopenFileInPlace: config.get<boolean>('reopenFileInPlace', false)
   };
 }
 
