@@ -1,7 +1,9 @@
-.vscode/**
-.vscode-test/**
-src/**
-.gitignore
-.git/**
-tsconfig.json
-node_modules/**
+# Package only what the extension needs at runtime.
+# Everything is excluded first, then the needed files are added back.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!out/**/*.js
+!images/icon.png
