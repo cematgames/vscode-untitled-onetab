@@ -12,15 +12,6 @@ import { closeUntitledTabs } from './editorTabs';
 import { getSettings, resolveSnapshotRoot } from './config';
 
 export async function saveAllUntitledFiles(): Promise<void> {
-  console.log(
-    '[Untitled OneTab] Open documents:',
-    vscode.workspace.textDocuments.map(document => ({
-      uri: document.uri.toString(),
-      scheme: document.uri.scheme,
-      languageId: document.languageId,
-      isUntitled: document.isUntitled
-    }))
-  );
 
   const documents = vscode.workspace.textDocuments.filter(
     document => document.uri.scheme === 'untitled'

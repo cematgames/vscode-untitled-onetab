@@ -30,6 +30,7 @@
     "url": "https://github.com/cematgames/vscode-untitled-onetab/issues"
   },
   "homepage": "https://github.com/cematgames/vscode-untitled-onetab#readme",
+  "icon": "images/icon.png",
   "main": "./out/extension.js",
   "engines": {
     "vscode": "^1.85.0"
