@@ -2,7 +2,7 @@
   "name": "untitled-onetab",
   "displayName": "Untitled OneTab",
   "description": "OneTab for VS Code. Save all open untitled editors into a session, clear your workspace.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "cematgames",
   "license": "MIT",
   "categories": [
@@ -47,15 +47,21 @@
       "properties": {
         "untitledOneTab.snapshotFolderName": {
           "type": "string",
-          "default": "snapshot",
+          "default": ".snapshot/onetab",
           "scope": "resource",
           "markdownDescription": "Folder, relative to the first workspace folder, where snapshot directories are created. Must stay inside the workspace folder."
         },
-        "untitledOneTab.closeFilesAfterSave": {
+        "untitledOneTab.reopenFileAfterSnapshot": {
           "type": "boolean",
           "default": false,
           "scope": "resource",
-          "markdownDescription": "Close the saved files after a snapshot. When off, each saved file is reopened in place of its untitled tab."
+          "markdownDescription": "Reopen each saved file in the editor group of its untitled tab after a snapshot. When off, the untitled tabs are only closed."
+        },
+        "untitledOneTab.reopenFileInPlace": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "Reopen each saved file at the exact tab position of its untitled tab, if possible. Each untitled tab is briefly activated for this, so editors flicker during the snapshot. Only used when `#untitledOneTab.reopenFileAfterSnapshot#` is on."
         }
       }
     }

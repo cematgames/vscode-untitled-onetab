@@ -3,28 +3,29 @@
 Got a pile of `Untitled-1`, `Untitled-2`, … tabs full of notes, snippets and scratch code?
 **Untitled OneTab** saves all of them into your workspace in one go, so nothing gets lost.
 
-Inspired by the [OneTab](https://www.one-tab.com/) browser extension, there is also similar vscode extension [hsqStephenZhang.better-vscode-onetab](https://marketplace.visualstudio.com/items?itemName=hsqStephenZhang.better-vscode-onetab) with different features.
-
-I tried to keep it simple.
+It is inspired by the [OneTab](https://www.one-tab.com/) browser extension and tries to keep things simple. There is also a similar VS Code extension with different features: [hsqStephenZhang.better-vscode-onetab](https://marketplace.visualstudio.com/items?itemName=hsqStephenZhang.better-vscode-onetab).
 
 ## What it does
 
-When you run the command, every open untitled tab is:
+When you run the command, every open untitled tab with content is:
 
 1. saved as a real file in a new, timestamped snapshot folder in your workspace,
 2. checked, to make sure the file on disk matches what was in the editor,
-3. replaced by the saved file, so you can keep working on it (or closed, if you prefer).
+3. closed, or replaced by the saved file if you want to keep working on it.
+
+Empty untitled tabs are skipped and left open.
 
 Example result:
 
 ```
 my-project/
-└── snapshot/
-    └── 2026-12-07_14-30-45-123/
-        ├── Untitled-1.js
-        ├── Untitled-2.py
-        ├── Untitled-3.json
-        └── Untitled-4.md
+└── .snapshot/
+    └── onetab/
+        └── 2026-12-07_14-30-45-123/
+            ├── Untitled-1.js
+            ├── Untitled-2.py
+            ├── Untitled-3.json
+            └── Untitled-4.md
 ```
 
 Each run creates its own folder, so earlier snapshots are never overwritten.
@@ -50,29 +51,34 @@ Tip: set the language mode of a tab (bottom-right corner of the status bar) befo
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `untitledOneTab.snapshotFolderName` | `snapshot` | Folder where snapshots are created, relative to your workspace folder. Can be nested, for example `.snapshots/untitled`. It must stay inside the workspace folder. |
-| `untitledOneTab.closeFilesAfterSave` | `false` | When `false`, each saved file reopens where its untitled tab was. When `true`, the tabs are closed after saving. |
+| `untitledOneTab.snapshotFolderName` | `.snapshot/onetab` | Folder where snapshots are created, relative to your workspace folder. Can be nested, for example `notes/untitled`. It must stay inside the workspace folder. |
+| `untitledOneTab.reopenFileAfterSnapshot` | `false` | When `true`, each saved file reopens in the editor group of its untitled tab. When `false`, the untitled tabs are only closed. |
+| `untitledOneTab.reopenFileInPlace` | `false` | When `true`, each saved file reopens at the exact tab position of its untitled tab, if possible. Editors flicker during the snapshot, see [Good to know](#good-to-know). Only used when `reopenFileAfterSnapshot` is `true`. |
 
 Open **Settings** and search for *Untitled OneTab* to change them, or add them to `settings.json`:
 
 ```json
 {
-  "untitledOneTab.snapshotFolderName": ".snapshots/untitled",
-  "untitledOneTab.closeFilesAfterSave": true
+  "untitledOneTab.snapshotFolderName": "notes/untitled",
+  "untitledOneTab.reopenFileAfterSnapshot": true,
+  "untitledOneTab.reopenFileInPlace": true
 }
 ```
 
 You may want to add your snapshot folder to `.gitignore`.
-Or you can add your **global ignore file** like:
+Or add it to your **global Git ignore file**:
 ```sh
 git config --global core.excludesFile ~/.gitignore
-echo "snapshot/20[0-9][0-9]-*" >> ~/.gitignore
+echo ".snapshot/onetab/" >> ~/.gitignore
 ```
+
+If you already have a global ignore file, add the line there instead of changing `core.excludesFile`. Replace `.snapshot/onetab` with your `snapshotFolderName` if you changed it.
 
 ## Good to know
 
+- **Why `reopenFileInPlace` flickers:** VS Code's extension API has no way to open an editor at a given tab position. A new editor always opens next to the *active* tab. So each untitled tab is activated, the saved file is opened right beside it, and then the untitled tab is closed. Without this setting, nothing is activated and there is no flicker, but the saved file opens wherever VS Code places new editors in that group.
 - **A workspace folder is required.** Without an open folder, the command shows an error and saves nothing.
-- **Multi-root workspaces:** if there are multiple folders added into workspace, snapshots always go into the *first* workspace folder.
+- **Multi-root workspaces:** if the workspace has more than one folder, snapshots always go into the *first* one.
 - **Snapshots are manual only.** Nothing is saved automatically.
 - **Safe on errors:** an untitled tab is only closed after its file has been written and checked. If something goes wrong, the snapshot stops at that file. Files already saved stay saved, the remaining tabs are left untouched, and **Show Details** in the error message explains what happened.
 
