@@ -63,7 +63,7 @@ Open **Settings** and search for *Untitled OneTab* to change them, or add them t
 ```
 
 You may want to add your snapshot folder to `.gitignore`.
-Or you can globally ignore with:
+Or you can add your **global ignore file** like:
 ```sh
 git config --global core.excludesFile ~/.gitignore
 echo "snapshot/20[0-9][0-9]-*" >> ~/.gitignore
