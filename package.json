@@ -2,7 +2,7 @@
   "name": "untitled-onetab",
   "displayName": "Untitled OneTab",
   "description": "OneTab for VS Code. Save all open untitled editors into a session, clear your workspace.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "cematgames",
   "license": "MIT",
   "categories": [
