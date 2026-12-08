@@ -1,7 +1,8 @@
-name: Publish to VS Code Marketplace
+name: Publish to VS Code Marketplace and Open VSX
 
 # Runs when a GitHub Release is published.
 # The release tag must match package.json, e.g. v0.0.1 for version 0.0.1.
+
 on:
   release:
     types: [published]
@@ -9,15 +10,17 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
-      id-token: write   # Required for Marketplace Trusted Publishing (OIDC).
+      id-token: write
+
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22   # vsce 4 requires Node 22 or later.
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -38,5 +41,10 @@ jobs:
           name: vsix
           path: extension.vsix
 
-      - name: Publish (Trusted Publishing, no PAT)
+      # Publish to Microsoft Visual Studio Marketplace
+      - name: Publish to VS Code Marketplace (Trusted Publishing)
         run: npx vsce publish --oidc --packagePath extension.vsix
+
+      # Publish to Open VSX using GitHub OIDC
+      - name: Publish to Open VSX (Trusted Publishing)
+        run: npx ovsx publish extension.vsix --trusted-publishing
